@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import CitationCard from '@/components/chat/CitationCard';
@@ -10,26 +11,28 @@ interface MessageBubbleProps {
 }
 
 function formatTime(date: Date): string {
-  const hours = date.getHours().toString().padStart(2, '0');
+  const hours = date.getHours();
   const minutes = date.getMinutes().toString().padStart(2, '0');
-  return `${hours}:${minutes}`;
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  const displayHours = hours % 12 || 12;
+  return `${displayHours}:${minutes} ${ampm}`;
 }
 
 export default function MessageBubble({ message }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const hasCitations = message.citations.length > 0;
+  const [showCitations, setShowCitations] = useState(false);
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[70%] rounded-lg px-4 py-3 ${
-          isUser
-            ? 'bg-accent/15 text-text-primary rounded-br-sm'
-            : 'bg-bg-elevated shadow-elevated rounded-bl-sm'
-        }`}
+        className={isUser
+          ? 'max-w-[70%] bg-[#1a1c1f] border border-[#c9a96e30] rounded-xl rounded-br-sm px-4 py-3'
+          : 'max-w-[85%] bg-[#111214] border border-[#ffffff0a] rounded-xl rounded-tl-sm py-4 px-5 border-l-2 border-l-[#c9a96e20]'
+        }
       >
         {isUser ? (
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+          <p className="text-[#e8e6e1] text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
         ) : (
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -61,17 +64,24 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
           </ReactMarkdown>
         )}
 
-        {!isUser && hasCitations && <CitationCard citations={message.citations} />}
+        {!isUser && hasCitations && (
+          <button
+            type="button"
+            onClick={() => setShowCitations((prev) => !prev)}
+            className="mt-2 inline-flex items-center gap-1 bg-[#c9a96e15] border border-[#c9a96e40] text-[#c9a96e] text-[10px] font-mono px-2 py-0.5 rounded-full"
+          >
+            {message.citations.length} source{message.citations.length !== 1 ? 's' : ''}
+          </button>
+        )}
 
-        <div className="flex items-center gap-2 mt-1">
-          <time className="font-mono text-[10px] text-text-muted block">
+        {!isUser && hasCitations && showCitations && (
+          <CitationCard citations={message.citations} />
+        )}
+
+        <div className={`mt-1 ${isUser ? 'text-right' : 'text-left'}`}>
+          <time className="font-mono text-[10px] text-[#3d3d3a]">
             {formatTime(message.timestamp)}
           </time>
-          {!isUser && hasCitations && (
-            <span className="font-mono text-xs bg-accent/10 text-accent px-1.5 py-0.5 rounded">
-              {message.citations.length} source{message.citations.length !== 1 ? 's' : ''}
-            </span>
-          )}
         </div>
       </div>
     </div>
