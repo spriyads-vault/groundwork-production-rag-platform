@@ -12,3 +12,4 @@ build/
 *.so
 .env
 chroma_data/
+venv/
