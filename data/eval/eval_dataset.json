@@ -1,0 +1,23 @@
+[
+  {
+    "question": "What is the main purpose of the RAG system?",
+    "ground_truth_answer": "The RAG system retrieves relevant document chunks using hybrid BM25 and vector search, then generates cited answers using a language model.",
+    "ground_truth_contexts": [
+      "The RAG system uses hybrid retrieval combining BM25 keyword search and vector similarity search to find relevant document chunks, which are then passed to a language model for answer generation with source citations."
+    ]
+  },
+  {
+    "question": "How does the chunking strategy handle sentence boundaries?",
+    "ground_truth_answer": "The chunker uses sentence boundary detection to avoid splitting text mid-sentence, with a default chunk size of 512 tokens and 50 token overlap.",
+    "ground_truth_contexts": [
+      "Document chunking uses sentence boundary detection to ensure chunks are not split mid-sentence. The default configuration uses 512 tokens per chunk with a 50 token overlap between consecutive chunks."
+    ]
+  },
+  {
+    "question": "What reranking model is used and why?",
+    "ground_truth_answer": "The system uses the cross-encoder/ms-marco-MiniLM-L-6-v2 model to rerank retrieved chunks for more precise relevance scoring before answer generation.",
+    "ground_truth_contexts": [
+      "After hybrid retrieval, a cross-encoder reranker (cross-encoder/ms-marco-MiniLM-L-6-v2) scores each query-chunk pair for precise relevance. The reranker outputs are sorted by score and the top-n chunks are passed to the generator."
+    ]
+  }
+]
